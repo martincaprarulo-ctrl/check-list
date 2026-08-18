@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Maratón Definitiva: Camino a Doomsday</title>
+    <style>
+        :root { 
+            --bg: #09090b; 
+            --card: #141417; 
+            --accent-green: #10b981;
+            --text: #fafafa; 
+            --border: #27272a; 
+        }
+        body { background: var(--bg); color: var(--text); font-family: sans-serif; padding: 20px; margin: 0; }
+        
+        /* Layout principal de 3 columnas */
+        .page-layout { display: flex; gap: 20px; max-width: 1350px; margin: auto; align-items: flex-start; }
+        
+        /* Banners laterales dinámicos según tu progreso */
+        .side-banner { 
+            flex: 1; 
+            background: linear-gradient(180deg, #064e3b 0%, #18181b 50%, #022c22 100%); 
+            border: 1px solid #059669; 
+            border-radius: 12px; 
+            padding: 20px; 
+            text-align: center; 
+            min-height: 520px; 
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+            position: sticky;
+            top: 20px;
+        }
+        .side-banner h3 { color: #34d399; font-size: 1.1rem; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 1px; }
+        .banner-phase-tag { display: inline-block; background: #065f46; color: #6ee7b7; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; margin-bottom: 15px; }
+        .banner-img-box { 
+            background: #000; 
+            border: 2px solid #059669; 
+            border-radius: 8px; 
+            height: 240px; 
+            display: flex; 
+            align-items: flex-end; 
+            justify-content: center; 
+            padding-bottom: 15px;
+            color: #fff; 
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            font-size: 0.95srem; 
+            margin-bottom: 15px; 
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .banner-img-box::after { content:''; position:absolute; inset:0; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); }
+        .banner-img-box span { position: relative; z-index: 1; }
+        .side-banner p { font-size: 0.85rem; color: #d1d5db; line-height: 1.4; }
+
+        /* Contenedor Central */
+        .container { flex: 3; max-width: 800px; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .tab-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .tab-btn.active { background: var(--accent-green); border-color: var(--accent-green); color: #000; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Barra de Progreso General */
+        .global-progress { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .progress-bar-bg { background: #27272a; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+        .progress-bar-fill { background: var(--accent-green); height: 100%; width: 0%; transition: width 0.3s ease; }
+        .progress-text { display: flex; justify-content: space-between; font-size: 0.85rem; color: #a1a1aa; }
+
+        /* Banner de cuenta regresiva */
+        .countdown-banner { background: linear-gradient(135deg, #064e3b, #18181b); border: 1px solid var(--accent-green); padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25); }
+        .countdown-banner h2 { color: #34d399; font-size: 1.3rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .countdown-timer { display: flex; justify-content: center; gap: 15px; font-size: 1.5rem; font-weight: bold; margin-top: 10px; }
+        .time-box { background: rgba(0,0,0,0.5); padding: 10px 15px; border-radius: 6px; border: 1px solid #065f46; min-width: 70px; color: #34d399; }
+        .time-box span { display: block; font-size: 0.75rem; color: #a1a1aa; font-weight: normal; margin-top: 4px; text-transform: uppercase; }
+        .alert-badge { display: inline-block; background: var(--accent-green); color: #000; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-top: 12px; animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.85; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .group { margin-bottom: 30px; }
+        .group-title { font-size: 1.2rem; color: #34d399; border-bottom: 1px solid #065f46; padding-bottom: 5px; margin-bottom: 15px; text-transform: uppercase; }
+        .item { display: flex; align-items: center; background: var(--card); padding: 10px; margin-bottom: 8px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); transition: 0.2s; }
+        .item:hover { border-color: #059669; }
+        .item.checked { opacity: 0.4; }
+        .item.checked .title { text-decoration: line-through; }
+        input[type="checkbox"] { accent-color: var(--accent-green); margin-right: 15px; transform: scale(1.3); cursor: pointer; }
+        .title { font-weight: 500; }
+
+        .calc-card { background: var(--card); padding: 20px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .calc-card h3 { margin-bottom: 15px; color: #34d399; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #a1a1aa; font-size: 0.9rem; }
+        .days-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 5px; }
+        .day-label { display: flex; align-items: center; gap: 8px; background: #18181b; padding: 8px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; border: 1px solid var(--border); }
+        .day-label:hover { border-color: #059669; }
+        input[type="date"] { width: 100%; padding: 8px; background: #18181b; border: 1px solid var(--border); color: var(--text); border-radius: 6px; }
+        
+        .special-option { background: #18181b; padding: 12px; border-radius: 6px; display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 10px; border: 1px solid var(--border); }
+        .special-option input { accent-color: var(--accent-green); transform: scale(1.2); }
+
+        .results-box { background: #0f172a; border: 1px solid var(--accent-green); padding: 15px; border-radius: 8px; margin-top: 20px; }
+        .results-box h4 { color: #34d399; margin-bottom: 10px; }
+        .results-box p { margin: 8px 0; font-size: 1rem; }
+
+        @media(max-width: 900px) {
+            .side-banner { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-layout">
+    <!-- Banner Lateral Izquierdo Sincronizado con tu Progreso -->
+    <div class="side-banner">
+        <h3>⚡ Fase en Curso</h3>
+        <div class="banner-phase-tag" id="left-phase-name">Cargando...</div>
+        <div class="banner-img-box" id="left-banner-img" style="background-image: url('https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=500&q=80');">
+            <span id="left-banner-title">Inicios y Legado</span>
+        </div>
+        <p id="left-banner-desc">Estás recorriendo los primeros bloques de la cronología.</p>
+    </div>
+
+    <!-- Contenido Central -->
+    <div class="container">
+        <h1 style="text-align: center; color: #34d399; margin-bottom: 20px;">CAMINO A AVENGERS: DOOMSDAY</h1>
+        
+        <!-- Barra de Progreso General -->
+        <div class="global-progress">
+            <div class="progress-text">
+                <span id="progress-title">Progreso de la Maratón</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Banner de Cuenta Regresiva -->
+        <div class="countdown-banner">
+            <h2>⏳ Tiempo restante para Doomsday</h2>
+            <div class="countdown-timer" id="countdown">
+                <div class="time-box"><span id="days">00</span><span>Días</span></div>
+                <div class="time-box"><span id="hours">00</span><span>Hrs</span></div>
+                <div class="time-box"><span id="minutes">00</span><span>Min</span></div>
+                <div class="time-box"><span id="seconds">00</span><span>Seg</span></div>
+            </div>
+            <div id="alert-msg" class="alert-badge" style="display:none;">¡Alerta Verde: Queda poco tiempo!</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('list')">🎬 Lista de Maratón</button>
+            <button class="tab-btn" onclick="switchTab('calc')">📊 Calculadora de Tiempos</button>
+        </div>
+
+        <div id="tab-list" class="tab-content active">
+            <div id="list"></div>
+        </div>
+
+        <div id="tab-calc" class="tab-content">
+            <div class="calc-card">
+                <h3>Calculadora de Estimativos</h3>
+                <div class="form-group">
+                    <label>Fecha límite (Estreno de Avengers: Doomsday):</label>
+                    <input type="date" id="target-date" value="2026-12-16" onchange="calcularTiempos()">
+                </div>
+                
+                <div class="form-group">
+                    <label>¿Qué días fijos de la semana querés ver contenido?</label>
+                    <div class="days-grid">
+                        <label class="day-label"><input type="checkbox" class="day-chk" value="1" checked onchange="calcularTiempos()"> Lunes</label>
+                        <label class="day-label"><input type="checkbox" class="day-chk" value="2" checked onchange="calcularTiempos()"> Martes</label>
+                        <label class="day-label"><input type="checkbox" class="day-chk" value="3" onchange="calcularTiempos()"> Miércoles</label>
+                        <label class="day-label"><input type="checkbox" class="day-chk" value="4" onchange="calcularTiempos()"> Jueves</label>
+                        <label class="day-label"><input type="checkbox" class="day-chk" value="5" onchange="calcularTiempos()"> Viernes</label>
+                        <label class="day-label"><input type="checkbox" class="day-chk" value="6" onchange="calcularTiempos()"> Sábado</label>
+                        <label class="day-label"><input type="checkbox" class="day-chk" value="0" onchange="calcularTiempos()"> Domingo</label>
+                    </div>
+
+                    <label class="special-option">
+                        <input type="checkbox" id="alternate-weekend" onchange="calcularTiempos()"> 
+                        <span>Sumar también <b>fines de semana de por medio</b> (Sábado y Domingo alternados)</span>
+                    </label>
+                </div>
+
+                <div class="results-box">
+                    <h4>Resultados del Estimativo</h4>
+                    <p id="res-pendientes">Contenido restante: Calculando...</p>
+                    <p id="res-dias">Días de visión disponibles hasta la fecha: Calculando...</p>
+                    <p id="res-ritmo"><b>Ritmo necesario:</b> Calculando...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner Lateral Derecho Sincronizado con tu Progreso -->
+    <div class="side-banner">
+        <h3>🛡️ Próximo Bloque</h3>
+        <div class="banner-phase-tag" id="right-phase-name">Sintonía Actual</div>
+        <div class="banner-img-box" id="right-banner-img" style="background-image: url('https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=500&q=80');">
+            <span id="right-banner-title">Iniciativa Vengadores</span>
+        </div>
+        <p id="right-banner-desc">Avanza tachando elementos en tu lista para desbloquear las siguientes fases.</p>
+    </div>
+</div>
+
+<script>
+const items = [
+    { cat: "Legado: II Guerra Mundial", title: "Captain America: The First Avenger", hours: 2.1 },
+    { cat: "Legado: II Guerra Mundial", title: "Agent Carter (S1)", hours: 5.5 },
+    { cat: "Legado: II Guerra Mundial", title: "Agent Carter (S2)", hours: 7.0 },
+    { cat: "Legado: X-Men Fox", title: "X-Men: First Class", hours: 2.2 },
+    { cat: "Legado: X-Men Fox", title: "X-Men", hours: 1.8 },
+    { cat: "Legado: X-Men Fox", title: "X2: X-Men United", hours: 2.2 },
+    { cat: "Legado: X-Men Fox", title: "X-Men: The Last Stand", hours: 1.8 },
+    { cat: "Legado: X-Men Fox", title: "The Wolverine", hours: 2.1 },
+    { cat: "Legado: X-Men Fox", title: "X-Men: Days of Future Past", hours: 2.2 },
+    { cat: "Legado: X-Men Fox", title: "X-Men: Apocalypse", hours: 2.4 },
+    { cat: "Legado: X-Men Fox", title: "Dark Phoenix", hours: 1.9 },
+    { cat: "Legado: 1990s", title: "Captain Marvel", hours: 2.1 },
+    { cat: "Fase 1", title: "Iron Man", hours: 2.1 },
+    { cat: "Fase 1", title: "The Incredible Hulk", hours: 1.9 },
+    { cat: "Fase 1", title: "Iron Man 2", hours: 2.0 },
+    { cat: "Fase 1", title: "Iron Man 2 (Post-Credit Scene)", hours: 0.1 },
+    { cat: "Fase 1", title: "Thor", hours: 1.9 },
+    { cat: "Fase 1", title: "Captain America: The First Avenger (Credits)", hours: 0.1 },
+    { cat: "Fase 1", title: "Thor (Post-Credit Scene)", hours: 0.1 },
+    { cat: "Fase 1", title: "The Avengers", hours: 2.4 },
+    { cat: "Fase 2", title: "Iron Man 3", hours: 2.2 },
+    { cat: "Fase 2", title: "Thor: The Dark World", hours: 1.9 },
+    { cat: "Fase 2", title: "Captain America: The Winter Soldier", hours: 2.2 },
+    { cat: "Fase 2", title: "Guardians of the Galaxy", hours: 2.0 },
+    { cat: "Fase 2", title: "Guardians of the Galaxy Vol. 2", hours: 2.2 },
+    { cat: "Fase 3A", title: "Avengers: Age of Ultron", hours: 2.4 },
+    { cat: "Fase 3A", title: "Ant-Man", hours: 2.0 },
+    { cat: "Fase 3B", title: "Captain America: Civil War", hours: 2.5 },
+    { cat: "Fase 3B", title: "Team Thor", hours: 0.1 },
+    { cat: "Fase 3B", title: "Team Thor: Part 2", hours: 0.1 },
+    { cat: "Fase 3B", title: "Black Widow", hours: 2.2 },
+    { cat: "Fase 3B", title: "Black Panther", hours: 2.2 },
+    { cat: "Fase 3B", title: "Spider-Man: Homecoming", hours: 2.2 },
+    { cat: "Fase 3B", title: "Doctor Strange", hours: 1.9 },
+    { cat: "Fase 3B", title: "Deadpool", hours: 1.8 },
+    { cat: "Fase 3B", title: "Deadpool 2", hours: 2.0 },
+    { cat: "Fase 3C", title: "Thor: Ragnarok", hours: 2.1 },
+    { cat: "Fase 3C", title: "Team Darryl", hours: 0.1 },
+    { cat: "Fase 3C", title: "Ant-Man and the Wasp", hours: 2.0 },
+    { cat: "Fase 3C", title: "Avengers: Infinity War", hours: 2.5 },
+    { cat: "Fase 3C", title: "Ant-Man & The Wasp (All Credits)", hours: 0.1 },
+    { cat: "Fase 3C", title: "Captain Marvel (Post-Credits Scene)", hours: 0.1 },
+    { cat: "Legado: Futuro", title: "Logan", hours: 2.2 },
+    { cat: "Fase 4", title: "Avengers: Endgame", hours: 3.0 },
+    { cat: "Fase 4", title: "WandaVision (S1)", hours: 6.0 },
+    { cat: "Fase 4", title: "WandaVision (Ep 9 Mid-Credit Scene)", hours: 0.1 },
+    { cat: "Fase 4", title: "The Falcon and the Winter Soldier (S1)", hours: 5.0 },
+    { cat: "Fase 4", title: "Loki (S1)", hours: 5.0 },
+    { cat: "Fase 4", title: "Peter's To-Do List", hours: 0.1 },
+    { cat: "Fase 4", title: "Spider-Man: Far From Home", hours: 2.1 },
+    { cat: "Fase 4", title: "Black Widow (Post-Credit Scene)", hours: 0.1 },
+    { cat: "Fase 4", title: "Hawkeye (S1)", hours: 5.0 },
+    { cat: "Fase 4", title: "Shang-Chi and the Legend of the Ten Rings", hours: 2.2 },
+    { cat: "Fase 4", title: "Spider-Man: No Way Home", hours: 2.5 },
+    { cat: "Fase 4", title: "Doctor Strange: Multiverse of Madness", hours: 2.1 },
+    { cat: "Fase 4", title: "Ms. Marvel (S1)", hours: 5.0 },
+    { cat: "Fase 4", title: "Thor: Love and Thunder", hours: 2.0 },
+    { cat: "Fase 4", title: "Black Panther: Wakanda Forever", hours: 2.6 },
+    { cat: "Fase 4", title: "Ant-Man and the Wasp: Quantumania", hours: 2.1 },
+    { cat: "Fase 4", title: "The Marvels", hours: 1.8 },
+    { cat: "Fase 5", title: "Loki (S2)", hours: 5.0 },
+    { cat: "Fase 5", title: "Deadpool & Wolverine", hours: 2.1 },
+    { cat: "Fase 5", title: "Captain America: Brave New World", hours: 2.0 },
+    { cat: "Fase 5", title: "Thunderbolts*", hours: 2.1 },
+    { cat: "Fase 6", title: "Spider-Man: Brand New Day", hours: 2.2 },
+    { cat: "Fase 6", title: "The Fantastic Four: First Steps", hours: 2.2 },
+    { cat: "Fase 6", title: "AVENGERS: DOOMSDAY", hours: 2.5 }
+];
+
+const listEl = document.getElementById('list');
+let state = JSON.parse(localStorage.getItem('mcu_clean_calc') || '{}');
+
+// Mapeo estricto de fases según tu progreso actual en la lista
+const phaseThemes = [
+    {
+        limit: 12, // Hasta Captain America / X-Men / 90s
+        name: "Legado & Orígenes",
+        leftImg: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=500&q=80", leftTitle: "Capitán América y Legado", leftDesc: "Inicios de la Segunda Guerra Mundial y el pasado clásico.",
+        rightImg: "https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?auto=format&fit=crop&w=500&q=80", rightTitle: "Mutantes de Fox", leftDesc: "Preparando el terreno con la trilogía original y precuelas."
+    },
+    {
+        limit: 20, // Fase 1
+        name: "Fase 1: Iniciativa Avengers",
+        leftImg: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=500&q=80", leftTitle: "Iron Man & Thor", leftDesc: "El nacimiento de la tecnología avanzada y la magia de Asgard.",
+        rightImg: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&q=80", rightTitle: "Los Vengadores", leftDesc: "La primera gran reunión para salvar Nueva York."
+    },
+    {
+        limit: 25, // Fase 2
+        name: "Fase 2: Consecuencias",
+        leftImg: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80", leftTitle: "Sombras en S.H.I.E.L.D.", leftDesc: "Infiltración de HYDRA y el Soldado del Invierno.",
+        rightImg: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=500&q=80", rightTitle: "Guardianes de la Galaxia", leftDesc: "Expandiendo la saga hacia los confines del cosmos."
+    },
+    {
+        limit: 43, // Fase 3
+        name: "Fase 3: La Guerra del Infinito",
+        leftImg: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&q=80", leftTitle: "Guerra Civil", leftDesc: "El quiebre de los héroes y la búsqueda de identidades.",
+        rightImg: "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=500&q=80", rightTitle: "Infinity War", leftDesc: "La llegada inevitable de Thanos y las Gemas del Infinito."
+    },
+    {
+        limit: 60, // Fase 4
+        name: "Fase 4: Multiverso Abierto",
+        leftImg: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80", leftTitle: "Endgame y Realidades", leftDesc: "Consecuencias temporales, magia y nuevos legados.",
+        rightImg: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80", rightTitle: "Nuevos Héroes", leftDesc: "Shang-Chi, Eternals y el multiverso desatado."
+    },
+    {
+        limit: 64, // Fase 5
+        name: "Fase 5: Amenaza Multiversal",
+        leftImg: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=500&q=80", leftTitle: "Loki y la AVT", leftDesc: "Variantes temporales y el peligro del orden absoluto.",
+        rightImg: "https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=500&q=80", rightTitle: "Deadpool y Wolverine", leftDesc: "Choque definitivo entre universos cinematográficos."
+    },
+    {
+        limit: 999, // Fase 6 / Doomsday
+        name: "Fase 6: Camino a Doomsday",
+        leftImg: "https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=500&q=80", leftTitle: "Los 4 Fantásticos", leftDesc: "La familia fundacional se une al UCM.",
+        rightImg: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=500&q=80", rightTitle: "Doctor Doom", leftDesc: "El evento definitivo del multiverso está por comenzar."
+    }
+];
+
+function actualizarBannersSegunProgreso() {
+    let completadas = 0;
+    items.forEach((item, idx) => {
+        if(state[idx]) completadas++;
+    });
+
+    // Encontrar qué tema corresponde según cuántas películas ya tachaste
+    let temaActual = phaseThemes[phaseThemes.length - 1];
+    for (let t of phaseThemes) {
+        if (completadas < t.limit) {
+            temaActual = t;
+            break;
+        }
+    }
+
+    // Actualizar Banner Izquierdo
+    document.getElementById('left-phase-name').innerText = temaActual.name;
+    document.getElementById('left-banner-img').style.backgroundImage = `url('${temaActual.leftImg}')`;
+    document.getElementById('left-banner-title').innerText = temaActual.leftTitle;
+    document.getElementById('left-banner-desc').innerText = temaActual.leftDesc;
+
+    // Actualizar Banner Derecho
+    document.getElementById('right-phase-name').innerText = temaActual.name;
+    document.getElementById('right-banner-img').style.backgroundImage = `url('${temaActual.rightImg}')`;
+    document.getElementById('right-banner-title').innerText = temaActual.rightTitle;
+    document.getElementById('right-banner-desc').innerText = temaActual.rightDesc;
+}
+
+function actualizarProgresoGlobal() {
+    let completadas = 0;
+    items.forEach((item, idx) => {
+        if(state[idx]) completadas++;
+    });
+    const porcentaje = Math.round((completadas / items.length) * 100);
+    document.getElementById('progress-percent').innerText = `${porcentaje}%`;
+    document.getElementById('progress-fill').style.width = `${porcentaje}%`;
+    document.getElementById('progress-title').innerText = `Progreso: ${completadas} de ${items.length} vistos`;
+    
+    actualizarBannersSegunProgreso();
+}
+
+function renderizarLista() {
+    listEl.innerHTML = '';
+    const groups = [...new Set(items.map(i => i.cat))];
+
+    groups.forEach(g => {
+        const div = document.createElement('div');
+        div.className = 'group';
+        div.innerHTML = `<div class="group-title">${g}</div>`;
+        items.filter(i => i.cat === g).forEach((item, idx) => {
+            const originalIdx = items.indexOf(item);
+            const isChecked = state[originalIdx];
+            const row = document.createElement('div');
+            row.className = `item ${isChecked ? 'checked' : ''}`;
+            row.innerHTML = `
+                <input type="checkbox" ${isChecked ? 'checked' : ''}>
+                <span class="title">${item.title}</span>
+            `;
+            row.onclick = (e) => {
+                if(e.target.tagName !== 'INPUT') {
+                    state[originalIdx] = !state[originalIdx];
+                } else {
+                    state[originalIdx] = e.target.checked;
+                }
+                localStorage.setItem('mcu_clean_calc', JSON.stringify(state));
+                row.classList.toggle('checked', state[originalIdx]);
+                row.querySelector('input').checked = state[originalIdx];
+                actualizarProgresoGlobal();
+                calcularTiempos();
+            };
+            div.appendChild(row);
+        });
+        listEl.appendChild(div);
+    });
+    actualizarProgresoGlobal();
+}
+
+function switchTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    
+    if(tabName === 'list') {
+        document.getElementById('tab-list').classList.add('active');
+        event.currentTarget.classList.add('active');
+    } else {
+        document.getElementById('tab-calc').classList.add('active');
+        event.currentTarget.classList.add('active');
+        calcularTiempos();
+    }
+}
+
+function actualizarCuentaRegresiva() {
+    const estreno = new Date('2026-12-16T00:00:00').getTime();
+    const ahora = new Date().getTime();
+    const diferencia = estreno - ahora;
+
+    if (diferencia <= 0) {
+        document.getElementById('countdown').innerHTML = "¡Llegó el día de Avengers: Doomsday!";
+        return;
+    }
+
+    const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+    const horas = Math.floor((diferencia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutos = Math.floor((diferencia % (1000 * 60 * 60)) / (1000 * 60));
+    const segundos = Math.floor((diferencia % (1000 * 60)) / 1000);
+
+    document.getElementById('days').innerText = String(dias).padStart(2, '0');
+    document.getElementById('hours').innerText = String(horas).padStart(2, '0');
+    document.getElementById('minutes').innerText = String(minutos).padStart(2, '0');
+    document.getElementById('seconds').innerText = String(segundos).padStart(2, '0');
+
+    const alertMsg = document.getElementById('alert-msg');
+    if (dias <= 30 && dias > 7) {
+        alertMsg.style.display = 'inline-block';
+        alertMsg.innerText = `⚠️ ¡Atención! Faltan solo ${dias} días. ¡Apurate con la maratón!`;
+    } else if (dias <= 7 && dias > 0) {
+        alertMsg.style.display = 'inline-block';
+        alertMsg.innerText = `🚨 ¡ALERTA VERDE! Menos de una semana para Doomsday. ¡Modo extremo!`;
+    } else if (dias === 0) {
+        alertMsg.style.display = 'inline-block';
+        alertMsg.innerText = `🎬 ¡HOY SE ESTRENA AVENGERS: DOOMSDAY!`;
+    } else {
+        alertMsg.style.display = 'none';
+    }
+}
+
+function calcularTiempos() {
+    const targetDateStr = document.getElementById('target-date').value;
+    const includeAlternateWeekend = document.getElementById('alternate-weekend').checked;
+
+    if(!targetDateStr) return;
+
+    const targetDate = new Date(targetDateStr);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    let itemsPendientes = 0;
+    let horasPendientes = 0;
+
+    items.forEach((item, idx) => {
+        if (!state[idx]) {
+            itemsPendientes++;
+            horasPendientes += item.hours || 2;
+        }
+    });
+
+    const selectedDays = Array.from(document.querySelectorAll('.day-chk:checked')).map(cb => parseInt(cb.value));
+
+    let diasDisponibles = 0;
+    let curr = new Date(today);
+    
+    while(curr <= targetDate) {
+        const dayOfWeek = curr.getDay(); 
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+        const firstJan = new Date(curr.getFullYear(), 0, 1);
+        const weekNumber = Math.ceil((((curr - firstJan) / 86400000) + firstJan.getDay() + 1) / 7);
+        const isAllowedWeekend = weekNumber % 2 === 0;
+
+        let isValidDay = false;
+        if (selectedDays.includes(dayOfWeek)) {
+            isValidDay = true;
+        }
+        if (includeAlternateWeekend && isWeekend && isAllowedWeekend) {
+            isValidDay = true;
+        }
+
+        if (isValidDay) {
+            diasDisponibles++;
+        }
+
+        curr.setDate(curr.getDate() + 1);
+    }
+
+    const resPendientesEl = document.getElementById('res-pendientes');
+    const resDiasEl = document.getElementById('res-dias');
+    const resRitmoEl = document.getElementById('res-ritmo');
+
+    resPendientesEl.innerText = `Contenido restante: ${itemsPendientes} títulos (~${horasPendientes.toFixed(1)} horas)`;
+    resDiasEl.innerText = `Días de visión disponibles hasta la fecha: ${diasDisponibles} días`;
+
+    if(diasDisponibles <= 0) {
+        resRitmoEl.innerHTML = `<b>Ritmo necesario:</b> La fecha seleccionada ya pasó o no hay días seleccionados.`;
+        return;
+    }
+
+    const pelisPorDia = (itemsPendientes / diasDisponibles).toFixed(2);
+    const horasPorDia = (horasPendientes / diasDisponibles).toFixed(2);
+
+    resRitmoEl.innerHTML = `<b>Ritmo necesario por día de visión habilitado:</b><br>• ${pelisPorDia} títulos por día<br>• ${horasPorDia} horas por día`;
+}
+
+renderizarLista();
+setInterval(actualizarCuentaRegresiva, 1000);
+actualizarCuentaRegresiva();
+</script>
+</body>
+</html>
